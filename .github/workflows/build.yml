@@ -2,7 +2,7 @@ name: Build
 
 on:
   push:
-    branches: ["main"]
+    branches: ["main", "port/gd-2.2091-geode-6.2.0-20261227-213837"]
   workflow_dispatch:
 
 permissions:
