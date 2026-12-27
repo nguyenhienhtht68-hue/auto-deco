@@ -1,5 +1,6 @@
 #include "Decorator.hpp"
 #include <Geode/utils/file.hpp>
+#include <asp/fs/std.hpp> // IWYU pragma: keep
 #include <Geode/binding/GJEffectManager.hpp>
 #include <Geode/binding/ColorAction.hpp>
 #include <Geode/binding/LevelSettingsObject.hpp>
@@ -260,7 +261,7 @@ bool Decorator::isGridBlock(GameObject* obj) const {
 }
 
 std::filesystem::path Decorator::backupPath() const {
-    auto dir = Mod::get()->getSaveDir() / "backups";
+    auto dir = std::filesystem::path(Mod::get()->getSaveDir().string()) / "backups";
     std::error_code ec;
     std::filesystem::create_directories(dir, ec);
     std::string key;
@@ -323,7 +324,7 @@ Result<ApplyReport> Decorator::apply(Style const& styleIn, ApplyOptions const& o
     if (auto ui = EditorUI::get()) ui->deselectAll();
 
     ApplyReport rep;
-    gd::unordered_set<int> exclude;
+    std::unordered_set<int> exclude;
     rep.group = m_layer->getNextFreeGroupID(exclude);
     if (rep.group <= 0) return Err("no free group id");
 
@@ -563,7 +564,7 @@ Result<ApplyReport> Decorator::apply(Style const& styleIn, ApplyOptions const& o
     auto arr = matjson::Value::array();
     for (auto& s : backup) arr.push(s);
     json.set("objects", arr);
-    auto w = file::writeString(backupPath(), json.dump(0));
+    auto w = file::writeString(asp::fs::Path::fromStdPath(backupPath()), json.dump(0));
     if (!w) log::warn("Auto Deco: could not write backup: {}", w.unwrapErr());
 
     // 5. Commit: palette first (so new objects land in the right blending layer), then swap objects.
@@ -583,7 +584,7 @@ Result<ApplyReport> Decorator::apply(Style const& styleIn, ApplyOptions const& o
 
 Result<bool> Decorator::undo() {
     if (!hasBackup()) return Ok(false);
-    auto json = file::readJson(backupPath());
+    auto json = file::readJson(asp::fs::Path::fromStdPath(backupPath()));
     if (!json) return Err(fmt::format("backup unreadable: {}", json.unwrapErr()));
     auto v = json.unwrap();
     int group = (int)v["group"].asInt().unwrapOr(0);

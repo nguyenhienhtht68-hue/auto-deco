@@ -1,6 +1,8 @@
 #pragma once
 #include "Classifier.hpp"
 #include <Geode/Geode.hpp>
+#include <asp/fs/Path.hpp>
+#include <filesystem>
 #include <array>
 #include <map>
 #include <optional>
@@ -142,6 +144,6 @@ std::string colorToHex(RGB c);
 
 // Writes "id<TAB>frame<TAB>w<TAB>h" for every object ID the game knows, so styles can be
 // authored outside the game. Returns the number of rows written.
-geode::Result<int> dumpObjectTable(std::filesystem::path const& path);
+geode::Result<int> dumpObjectTable(asp::fs::Path const& path);
 
 } // namespace autodeco

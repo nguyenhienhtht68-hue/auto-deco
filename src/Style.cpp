@@ -1,5 +1,6 @@
 #include "Style.hpp"
 #include <Geode/utils/file.hpp>
+#include <asp/fs/std.hpp> // IWYU pragma: keep
 
 using namespace geode::prelude;
 
@@ -339,7 +340,7 @@ matjson::Value Style::toJson() const {
 
 // ---------- object table dump ----------
 
-Result<int> dumpObjectTable(std::filesystem::path const& path) {
+Result<int> dumpObjectTable(asp::fs::Path const& path) {
     auto toolbox = ObjectToolbox::sharedState();
     if (!toolbox) return Err("no object toolbox");
     auto cache = CCSpriteFrameCache::sharedSpriteFrameCache();
@@ -370,7 +371,7 @@ StyleLibrary& StyleLibrary::get() {
 }
 
 std::filesystem::path StyleLibrary::userDir() const {
-    auto dir = Mod::get()->getConfigDir() / "styles";
+    auto dir = std::filesystem::path(Mod::get()->getConfigDir().string()) / "styles";
     std::error_code ec;
     std::filesystem::create_directories(dir, ec);
     return dir;
@@ -385,7 +386,7 @@ void StyleLibrary::loadDir(std::filesystem::path const& dir, bool builtin) {
     }
     std::sort(files.begin(), files.end());
     for (auto& path : files) {
-        auto json = file::readJson(path);
+        auto json = file::readJson(asp::fs::Path::fromStdPath(path));
         if (!json) {
             log::warn("Auto Deco: could not read style {}: {}", path.filename().string(), json.unwrapErr());
             continue;
@@ -408,8 +409,9 @@ void StyleLibrary::loadDir(std::filesystem::path const& dir, bool builtin) {
 void StyleLibrary::reload() {
     m_styles.clear();
     // Geode copies "resources.files" flat into the resources dir; check both layouts.
-    loadDir(Mod::get()->getResourcesDir(), true);
-    loadDir(Mod::get()->getResourcesDir() / "styles", true);
+    auto resourcesDir = std::filesystem::path(Mod::get()->getResourcesDir().string());
+    loadDir(resourcesDir, true);
+    loadDir(resourcesDir / "styles", true);
     loadDir(userDir(), false);
     log::info("Auto Deco: {} styles loaded", m_styles.size());
 }
@@ -421,7 +423,7 @@ Style const* StyleLibrary::find(std::string const& id) const {
 
 Result<> StyleLibrary::saveUserStyle(Style const& style) {
     auto path = userDir() / (style.id + ".json");
-    GEODE_UNWRAP(file::writeString(path, style.toJson().dump()));
+    GEODE_UNWRAP(file::writeString(asp::fs::Path::fromStdPath(path), style.toJson().dump()));
     reload();
     return Ok();
 }

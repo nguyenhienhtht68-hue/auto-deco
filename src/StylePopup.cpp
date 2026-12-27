@@ -3,6 +3,7 @@
 #include <Geode/ui/Layout.hpp>
 #include <Geode/ui/Notification.hpp>
 #include <Geode/utils/file.hpp>
+#include <asp/fs/std.hpp> // IWYU pragma: keep
 
 using namespace geode::prelude;
 
@@ -240,7 +241,7 @@ void StylePopup::onReload(CCObject*) {
 }
 
 void StylePopup::onOpenFolder(CCObject*) {
-    file::openFolder(StyleLibrary::get().userDir());
+    file::openFolder(asp::fs::Path::fromStdPath(StyleLibrary::get().userDir()));
 }
 
 void StylePopup::onCustomize(CCObject*) {
