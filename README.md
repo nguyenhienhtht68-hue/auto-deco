@@ -1,6 +1,6 @@
 # Auto Deco
 
-Geode mod for Geometry Dash 2.2081. Decorates a layout in one click: pick a style, press Apply.
+Geode mod for Geometry Dash 2.2091. Decorates a layout in one click: pick a style, press Apply.
 
 ## What it does
 
@@ -101,4 +101,4 @@ Useful object IDs (from the game's own sprite table): `211` solid square, `468` 
 
 ## Building
 
-Standard Geode project (SDK 5.11.2). CI builds Windows + Android64 on push.
+Standard Geode project (SDK 6.2.0). CI builds Windows + Android64 on push.
